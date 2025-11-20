@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Расписание</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="welcome-text">Добро пожаловать!</h1>
+    <button onclick="changeText()">Нажми меня</button>
+    <script>
+        function changeText() {
+            const textElement = document.getElementById("welcome-text");
+            textElement.innerText = "Вы на странице!";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyPulse News</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <style>
+    :root {
+      --primary-blue: #0d47a1;
+      --secondary-red: #e53935;
+      --light-bg: #f4f6fb;
+      --accent-white: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Open Sans', sans-serif;
+      background: var(--light-bg);
+      color: #222;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--primary-blue), var(--secondary-red));
+      color: #fff;
+      text-align: center;
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      animation: slideDown 1.2s ease;
+    }
+
+    @keyframes slideDown {
+      from {transform: translateY(-50px); opacity: 0;}
+      to {transform: translateY(0); opacity: 1;}
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: 'Merriweather', serif;
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    nav {
+      margin-top: 10px;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: bold;
+      position: relative;
+      transition: color 0.3s ease;
+      cursor: pointer;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0%;
+      height: 2px;
+      bottom: -5px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #ffeb3b;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .ticker {
+      background: var(--secondary-red);
+      color: #fff;
+      font-weight: bold;
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .ticker p {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scrollTicker 20s linear infinite;
+    }
+
+    @keyframes scrollTicker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      padding: 0 1rem;
+    }
+
+    .news-card, .product-card {
+      background: var(--accent-white);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      transition: all 0.5s ease;
+      animation: fadeInUp 1s ease forwards;
+      opacity: 0;
+      position: relative;
+    }
+
+    .news-card:hover, .product-card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 12px 25px rgba(229,57,53,0.4);
+    }
+
+    @keyframes fadeInUp {
+      from {opacity: 0; transform: translateY(50px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .news-card img, .product-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .news-card:hover img, .product-card:hover img {
+      transform: scale(1.1);
+    }
+
+    .content {
+      padding: 1rem;
+    }
+
+    .content h2 {
+      font-family: 'Merriweather', serif;
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--primary-blue);
+    }
+
+    .content p {
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--secondary-red);
+      color: #fff;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+
+    .btn:hover {
+      background-color: #c62828;
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(229,57,53,0.4);
+    }
+
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--primary-blue);
+      color: #fff;
+      border: none;
+      padding: 12px 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      font-size: 18px;
+      transition: transform 0.3s ease;
+    }
+
+    #scrollTopBtn:hover {
+      background-color: var(--secondary-red);
+      transform: scale(1.2);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: var(--primary-blue);
+      color: white;
+      margin-top: 3rem;
+      font-size: 0.95rem;
+      box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Hide products section by default */
+    #productsSection { display: none; }
+    #cartTotal {
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary-blue);
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>DailyPulse News</h1>
+    <nav>
+      <a id="homeLink">Home</a>
+      <a id="productsLink">Products</a>
+      <a>Politics</a>
+      <a>Technology</a>
+      <a>Sports</a>
+      <a>Culture</a>
+      <a>World</a>
+    </nav>
+  </header>
+
+  <div class="ticker">
+    <p>🔥 Breaking: New AI partnership announced • 🌍 Climate Summit concludes • 🎬 Record-breaking box office • 💉 New gene therapy developed • ⚽ Championship final tonight</p>
+  </div>
+
+  <!-- News Section -->
+  <section id="newsSection" class="container">
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/3182766/pexels-photo-3182766.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Tech News">
+      <div class="content">
+        <h2>AI Revolution Changes the Tech World</h2>
+        <p>Major corporations are integrating artificial intelligence into everyday tools.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">AI continues to redefine productivity and creativity with ethical frameworks shaping innovation globally.</p>
+      </div>
+    </div>
+
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/114296/pexels-photo-114296.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Sports">
+      <div class="content">
+        <h2>Record-Breaking Marathon</h2>
+        <p>Elite runners set new records at this year's international marathon.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">Technology-aided shoes and rigorous training are revolutionizing professional sports performance.</p>
+      </div>
+    </div>
+
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/669610/pexels-photo-669610.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Finance">
+      <div class="content">
+        <h2>Green Energy Stocks Soar</h2>
+        <p>Investors show growing confidence in renewable technology industries.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">Solar and wind companies lead the surge as nations pledge net-zero goals by 2050.</p>
+      </div>
+    </div>
+
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/799137/pexels-photo-799137.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Movies">
+      <div class="content">
+        <h2>Streaming Platforms Compete Fiercely</h2>
+        <p>Global streaming services launch new features to attract audiences.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">Exclusive releases and AI recommendations are transforming how viewers consume media.</p>
+      </div>
+    </div>
+
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/346885/pexels-photo-346885.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Travel">
+      <div class="content">
+        <h2>Top 10 Sustainable Destinations</h2>
+        <p>Eco-tourism rises as travelers seek responsible and scenic adventures.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">Green resorts and carbon-neutral flights shape the future of modern tourism.</p>
+      </div>
+    </div>
+
+    <div class="news-card" data-aos="fade-up">
+      <img src="https://images.pexels.com/photos/40568/medical-appointment-doctor-healthcare-40568.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Health">
+      <div class="content">
+        <h2>Breakthrough in Health Tech</h2>
+        <p>Wearable devices now detect early signs of diseases with remarkable accuracy.</p>
+        <button class="btn readMoreBtn">Read More</button>
+        <p class="extraInfo" style="display:none;">Smart health monitoring transforms medical care with real-time diagnostics and AI insights.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="productsSection" class="container">
+    <!-- JS will inject product cards here -->
+  </section>
+  <div id="cartTotal"></div>
+
+  <button id="scrollTopBtn">↑</button>
+
+  <footer>
+    &copy; 2025 DailyPulse News | Red & Blue Theme with Smooth Animations
+  </footer>
+
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script>
+ $(function () { // Same as document.addEventListener("DOMContentLoaded"...
+
+  $("#navbarToggle").blur(function (event) {
+    var screenWidth = window.innerWidth;
+    if (screenWidth < 768) {
+      $("#collapsable-nav").collapse('hide');
+    }
+  });
+
+});
+
+
+(function (global) {
+
+var dc = {};
+
+var homeHtmlUrl = "snippets/home-snippet.html";
+var allCategoriesUrl = "https://davids-restaurant.herokuapp.com/categories.json";
+var categoriesTitleHtml = "snippets/categories-title-snippet.html";
+var categoryHtml = "snippets/category-snippet.html";
+var menuItemsUrl = "https://davids-restaurant.herokuapp.com/menu_items.json?category=";
+var menuItemsTitleHtml = "snippets/menu-items-title.html";
+var menuItemHtml = "snippets/menu-item.html";
+
+
+/*************** AJAX utility ***************/
+var insertHtml = function (selector, html) {
+  var targetElem = document.querySelector(selector);
+  targetElem.innerHTML = html;
+};
+
+var showLoading = function (selector) {
+  var html = "<div class='text-center'>";
+  html += "<img src='images/ajax-loader.gif'></div>";
+  insertHtml(selector, html);
+};
+
+var switchMenuToActive = function () {
+  var classes = document.querySelector("#navHomeButton").className;
+  classes = classes.replace(new RegExp("active", "g"), "");
+  document.querySelector("#navHomeButton").className = classes;
+
+  classes = document.querySelector("#navMenuButton").className;
+  if (classes.indexOf("active") === -1) {
+    classes += " active";
+    document.querySelector("#navMenuButton").className = classes;
+  }
+};
+
+
+/*******************  LOAD HOME PAGE  ********************/
+document.addEventListener("DOMContentLoaded", function (event) {
+
+  showLoading("#main-content");
+
+  $ajaxUtils.sendGetRequest(
+    allCategoriesUrl,
+    function (categories) {
+
+      // TODO STEP 0, 1, 2, 3 — Выполнено
+
+      // STEP 1: выбрать случайную категорию
+      var randomIndex = Math.floor(Math.random() * categories.length);
+      var randomCategoryShortName = categories[randomIndex].short_name;
+
+      // STEP 2: загрузить home-snippet.html и заменить {{randomCategoryShortName}}
+      $ajaxUtils.sendGetRequest(
+        homeHtmlUrl,
+        function (responseText) {
+
+          var updatedHtml = responseText.replace("{{randomCategoryShortName}}", "'" + randomCategoryShortName + "'");
+
+          // Вставить на страницу
+          insertHtml("#main-content", updatedHtml);
+        },
+        false);
+    });
+});
+
+
+/*******************  CATEGORIES  ********************/
+dc.loadMenuCategories = function () {
+
+  showLoading("#main-content");
+  $ajaxUtils.sendGetRequest(
+    allCategoriesUrl,
+    buildAndShowCategoriesHTML);
+};
+
+
+function buildAndShowCategoriesHTML (categories) {
+
+  $ajaxUtils.sendGetRequest(
+    categoriesTitleHtml,
+    function (categoriesTitleHtml) {
+
+      $ajaxUtils.sendGetRequest(
+        categoryHtml,
+        function (categoryHtml) {
+          var categoriesViewHtml =
+            buildCategoriesViewHtml(categories,
+                                    categoriesTitleHtml,
+                                    categoryHtml);
+          insertHtml("#main-content", categoriesViewHtml);
+        },
+        false);
+    },
+    false);
+}
+
+
+function buildCategoriesViewHtml(categories,
+                                 categoriesTitleHtml,
+                                 categoryHtml) {
+
+  var finalHtml = categoriesTitleHtml;
+  finalHtml += "<section class='row'>";
+
+  for (var i = 0; i < categories.length; i++) {
+    var html = categoryHtml;
+    var name = "" + categories[i].name;
+    var short_name = categories[i].short_name;
+    html =
+      insertProperty(html, "name", name);
+    html =
+      insertProperty(html, "short_name", short_name);
+    finalHtml += html;
+  }
+
+  finalHtml += "</section>";
+  return finalHtml;
+}
+
+
+/*******************  MENU ITEMS  ********************/
+dc.loadMenuItems = function (categoryShort) {
+
+  showLoading("#main-content");
+  $ajaxUtils.sendGetRequest(
+    menuItemsUrl + categoryShort,
+    buildAndShowMenuItemsHTML);
+};
+
+
+function buildAndShowMenuItemsHTML (categoryMenuItems) {
+
+  $ajaxUtils.sendGetRequest(
+    menuItemsTitleHtml,
+    function (menuItemsTitleHtml) {
+
+      $ajaxUtils.sendGetRequest(
+        menuItemHtml,
+        function (menuItemHtml) {
+
+          var menuItemsViewHtml =
+            buildMenuItemsViewHtml(categoryMenuItems,
+                                   menuItemsTitleHtml,
+                                   menuItemHtml);
+          insertHtml("#main-content", menuItemsViewHtml);
+        },
+        false);
+    },
+    false);
+}
+
+
+function insertProperty(html, propName, propValue) {
+
+  var propToReplace = "{{" + propName + "}}";
+  html = html.replace(new RegExp(propToReplace, "g"), propValue);
+  return html;
+}
+
+
+function buildMenuItemsViewHtml(categoryMenuItems,
+                                menuItemsTitleHtml,
+                                menuItemHtml) {
+
+  menuItemsTitleHtml =
+    insertProperty(menuItemsTitleHtml,
+                   "name",
+                   categoryMenuItems.category.name);
+  menuItemsTitleHtml =
+    insertProperty(menuItemsTitleHtml,
+                   "special_instructions",
+                   categoryMenuItems.category.special_instructions);
+
+  var finalHtml = menuItemsTitleHtml;
+  finalHtml += "<section class='row'>";
+
+  var menuItems = categoryMenuItems.menu_items;
+  var catShortName = categoryMenuItems.category.short_name;
+
+  for (var i = 0; i < menuItems.length; i++) {
+
+    var html = menuItemHtml;
+
+    html = insertProperty(html, "short_name", menuItems[i].short_name);
+
+    html = insertProperty(html,
+                          "catShortName",
+                          catShortName);
+
+    html = insertItemPrice(html, "price_small", menuItems[i].price_small);
+    html = insertItemPortion(html, "small_portion_name", menuItems[i].small_portion_name);
+
+    html = insertItemPrice(html, "price_large", menuItems[i].price_large);
+    html = insertItemPortion(html, "large_portion_name", menuItems[i].large_portion_name);
+
+    html = insertProperty(html,
+                          "name",
+                          menuItems[i].name);
+    html = insertProperty(html,
+                          "description",
+                          menuItems[i].description);
+
+    finalHtml += html;
+  }
+
+  finalHtml += "</section>";
+  return finalHtml;
+}
+
+
+function insertItemPrice(html,
+                         pricePropName,
+                         priceValue) {
+
+  if (!priceValue) {
+    return insertProperty(html, pricePropName, "");
+  }
+
+  priceValue = "$" + priceValue.toFixed(2);
+  html = insertProperty(html, pricePropName, priceValue);
+
+  return html;
+}
+
+
+function insertItemPortion(html,
+                           portionPropName,
+                           portionValue) {
+
+  if (!portionValue) {
+    return insertProperty(html, portionPropName, "");
+  }
+
+  html = insertProperty(html, portionPropName,
+                         "(" + portionValue + ")");
+  return html;
+}
+
+
+global.$dc = dc;
+
+})(window);
+
+  </script>
+</body>
+</html>
